@@ -62,10 +62,10 @@ jobs:
       if: always()
       run: |
         mkdir -p public/extent-reports
-        cp  report.html public/extent-reports/
+        cp  report.html public/extent-reports/index.html
           if [ -d "screenshot"]; then
-          mkdir -p public/extent-reports/screenshots
-          cp -R screenshot/. public/extent-reports/screenshots/
+          mkdir -p public/extent-reports/screenshot
+          cp -R screenshot/. public/extent-reports/screenshot/
           else
             echo "No screenshots genereated."
             fi
