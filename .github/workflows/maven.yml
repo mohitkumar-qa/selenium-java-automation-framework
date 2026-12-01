@@ -59,16 +59,19 @@ jobs:
       run: echo "Test Execution Completed"
 
     - name: Copy Report to gh-pages Folder
+      if: always()
       run: |
         mkdir -p public/extent-reports
         cp  report.html public/extent-reports/
           if [ -d "screenshot"]; then
-          cp -R screenshot/ public/extent-reports/screenshots/
+          mkdir -p public/extent-reports/screenshots
+          cp -R screenshot/. public/extent-reports/screenshots/
           else
-            echo "No screenshots genereated. All tests passed."
+            echo "No screenshots genereated."
             fi
           
     - name: Deploy 🚀
+      if: always()
       uses: JamesIves/github-pages-deploy-action@v4
       with:
           folder: public/extent-reports/
