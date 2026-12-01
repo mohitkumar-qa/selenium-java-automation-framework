@@ -1,9 +1,10 @@
+
 package com.utilities;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -14,31 +15,55 @@ import com.ui.pojo.User;
 
 public class CSVReaderUtility {
 
-	public static Iterator<User> readCSVFile(String fileName) {
+    public static Iterator<User> readCSVFile(String fileName) {
 
-		File csvfile = new File(System.getProperty("user.dir") + fileName);
-		FileReader fileReader = null;
-		CSVReader csvReader;
-		String[] line;
-		List<User> userList = new ArrayList<User>();
-		User user = null;
+        Path csvPath = Paths.get(
+                System.getProperty("user.dir"),
+                fileName.replaceFirst("^[/\\\\]+", "")
+        );
 
-		try {
-			fileReader = new FileReader(csvfile);
-			csvReader = new CSVReader(fileReader);
-			csvReader.readNext();
+        List<User> userList = new ArrayList<>();
 
-			while ((line = csvReader.readNext()) != null) {
-				user = new User(line[0], line[1], line[2]);
-				userList.add(user);
-			}
+        try (CSVReader csvReader = new CSVReader(
+                Files.newBufferedReader(csvPath))) {
 
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
-		} catch (CsvValidationException | IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		return userList.iterator();
-	}
+            // Skip header
+            csvReader.readNext();
+
+            String[] line;
+
+            while ((line = csvReader.readNext()) != null) {
+
+                if (line.length < 3) {
+                    throw new IllegalArgumentException(
+                            "Invalid CSV row. Expected 3 columns in: "
+                                    + csvPath
+                    );
+                }
+
+                User user = new User(
+                        line[0],
+                        line[1],
+                        line[2]
+                );
+
+                userList.add(user);
+            }
+
+        } catch (IOException | CsvValidationException e) {
+
+            throw new RuntimeException(
+                    "Unable to read CSV file: " + csvPath,
+                    e
+            );
+        }
+
+        if (userList.isEmpty()) {
+            throw new IllegalStateException(
+                    "No user test data found in: " + csvPath
+            );
+        }
+
+        return userList.iterator();
+    }
 }

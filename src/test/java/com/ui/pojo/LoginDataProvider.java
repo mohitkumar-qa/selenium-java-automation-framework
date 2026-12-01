@@ -1,9 +1,10 @@
 package com.ui.pojo;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -21,14 +22,33 @@ public class LoginDataProvider {
 	public Iterator<Object[]> loginDataProvider() throws IOException {
 		
 		Gson gson = new Gson();
-		File testDataFile = new File(System.getProperty("user.dir") + "\\test-data\\loginData.json");
+	
+		Path testDataPath = Paths.get(
+				System.getProperty("user.dir"),
+				"test-data",
+				"loginData.json"
+				);
 		
-		List<Object[]> dataToReturn = new ArrayList<Object[]>();
+		List<Object[]> dataToReturn = new ArrayList<>();
 		
-		try(FileReader fileReader = new FileReader(testDataFile)) 
-			{
-				TestData data =gson.fromJson(fileReader,TestData.class );
+		try(var reader = Files.newBufferedReader(testDataPath,
+													StandardCharsets.UTF_8)){
+			TestData data =gson.fromJson(reader,TestData.class );
+			
+			if(data ==null || data.getData() ==null 
+					|| data.getData().isEmpty()) {
+					throw new IllegalStateException(
+							"No login test data found in: "+testDataPath
+					);
+				}
+				
 				for(User user : data.getData()) {
+					
+					if(user ==null) {
+						throw new IllegalStateException(
+								"Null user found in login test data");
+					}
+					
 					dataToReturn.add(new Object[] {user});
 					}
 			}
@@ -39,11 +59,11 @@ public class LoginDataProvider {
 	
 	@DataProvider(name="LoginTestCSVDataProvider")
 	public Iterator<User> loginCSVDataProvider(){
-		return CSVReaderUtility.readCSVFile("\\test-data\\loginData.csv");
+		return CSVReaderUtility.readCSVFile("/test-data/loginData.csv");
 	}
 	
 	@DataProvider(name="LoginTestExcelDataProvider")
 	public Iterator<User> loginExcelDataProvider(){
-		return ExcelReaderUtility.readExcelFIle("\\test-data\\LoginData.xlsx");
+		return ExcelReaderUtility.readExcelFIle("/test-data/LoginData.xlsx");
 	}
 }

@@ -24,7 +24,7 @@ public class JSONUtility {
 		}
 		
 		 Config config=gson.fromJson(fileReader, Config.class);
-		 Enviroment enviroment = config.getEnviroment().get("QA");
+		 Enviroment enviroment = config.getEnviroment().get(env.name());
 		 return enviroment;
 		
 	}
