@@ -45,7 +45,7 @@ jobs:
       uses: actions/upload-artifact@v7.0.2
       with:
         name: screenshots
-        path: screenshots/
+        path: screenshot/
    
     - name: Upload HTML Report as Artifacts
       if: always()
