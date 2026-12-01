@@ -14,7 +14,7 @@ public class JSONUtility {
 	public static Enviroment jsonReader(Env env) {
 		
 		Gson gson = new Gson();
-		 File jsonfile = new File(System.getProperty("user.dir")+"\\config\\config.json");
+		 File jsonfile = new File(System.getProperty("user.dir")+"//config//config.json");
 		 FileReader fileReader = null;
 		 try {
 			fileReader = new FileReader(jsonfile);
